@@ -2,7 +2,8 @@
 
 **Autoři:** David Faltus, Matyáš Brouček  
 **Předmět:** OMO1 – Ú6: Ověření procesu prototypem / AI návrhem  
-**Typ aplikace:** Statická webová aplikace (čisté HTML / CSS / JavaScript, bez serveru, perzistence v `localStorage`), připravená pro **GitHub Pages**.
+**Živá aplikace (GitHub Pages):** https://mbroucek1.github.io/omo1/  
+**Typ aplikace:** Statická webová aplikace (čisté HTML / CSS / JavaScript, bez serveru, perzistence v `localStorage`), nasazená na **GitHub Pages**.
 
 ---
 
