@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditFlow – Prototyp procesu bezpečnostního auditu (TO-BE)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-logo" aria-hidden="true">AF</div>
+      <div>
+        <h1>AuditFlow <span class="badge badge-accent">TO-BE Prototyp Ú6</span></h1>
+        <p class="subtitle">Auditorská agentura &bull; Ověření procesu fyzického bezpečnostního auditu</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="offline-box" title="Simulace offline mezipaměti v zabezpečených budovách (NFR-03)">
+        <label class="toggle-label">
+          <input type="checkbox" id="offlineToggle" />
+          <span>Offline režim (NFR-03)</span>
+        </label>
+        <span id="syncQueueBadge" class="badge badge-warn hidden">0 čeká na sync</span>
+      </div>
+      <button id="btnResetDemo" class="btn btn-ghost btn-sm" title="Obnovit výchozí testovací zakázky">Reset demo dat</button>
+    </div>
+  </header>
+
+  <section class="role-bar" aria-label="Přepínač rolí">
+    <div class="role-bar-inner">
+      <span class="role-bar-label">Aktivní role:</span>
+      <div class="role-pills" id="roleSwitcher">
+        <button class="role-pill active" data-role="manager">
+          <span>Bezpečnostní manažer</span>
+          <span class="pill-count" id="count-manager">0</span>
+        </button>
+        <button class="role-pill" data-role="phys_auditor">
+          <span>Auditor fyzické bezpečnosti</span>
+          <span class="pill-count" id="count-phys_auditor">0</span>
+        </button>
+        <button class="role-pill" data-role="lead_auditor">
+          <span>Vedoucí auditor</span>
+          <span class="pill-count" id="count-lead_auditor">0</span>
+        </button>
+        <button class="role-pill" data-role="customer">
+          <span>Zákazník (Portál)</span>
+          <span class="pill-count" id="count-customer">0</span>
+        </button>
+      </div>
+      <nav class="view-tabs" aria-label="Hlavní pohledy">
+        <button class="view-tab active" data-view="orders">Zakázky &amp; Proces</button>
+        <button class="view-tab" data-view="riskbook">Příručka rizik (DMN)</button>
+        <button class="view-tab" data-view="traceability">Trasovatelnost &amp; Testy</button>
+      </nav>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- VIEW 1: ZAKÁZKY & PROCES -->
+    <div id="view-orders" class="view-section active">
+      <div class="layout-split">
+        <aside class="sidebar card">
+          <div class="card-header">
+            <h2>Zakázky auditu</h2>
+            <button id="btnOpenNewOrder" class="btn btn-primary btn-sm">+ Nová zakázka</button>
+          </div>
+          <div class="filter-row">
+            <select id="statusFilter" aria-label="Filtrovat podle stavu">
+              <option value="all">Všechny stavy</option>
+              <option value="active">Pouze aktivní</option>
+              <option value="closed">Uzavřené</option>
+              <option value="cancelled">Zrušené</option>
+            </select>
+          </div>
+          <div id="orderList" class="order-list"></div>
+        </aside>
+
+        <section class="main-panel" id="orderDetailPanel">
+          <div class="empty-state card">
+            <h3>Vyberte zakázku nebo založte novou</h3>
+            <p>Zde se zobrazí aktuální stav zakázky v TO-BE procesu, formuláře příslušné pro zvolenou roli a neměnný auditní log.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- VIEW 2: PŘÍRUČKA RIZIK (DMN / NFR-06) -->
+    <div id="view-riskbook" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Standardizovaná příručka rizik &amp; DMN rozhodovací pravidla</h2>
+            <p class="muted">Vazba: FR-09, FR-10, NFR-06 (editovatelné bez zásahu do kódu), BPMN: <code>DataObjectReference_0wteqr0</code> &amp; <code>Gateway_0ko9z71</code></p>
+          </div>
+          <button id="btnAddRiskRule" class="btn btn-primary btn-sm">+ Přidat položku rizika</button>
+        </div>
+
+        <div class="dmn-box">
+          <h3>DMN tabulka: Vyhodnocení závažnosti odchylky na místě (Skóre S = Pravděpodobnost &times; Dopad)</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pravidlo</th>
+                <th>Rozsah skóre S (1–25)</th>
+                <th>Úroveň závažnosti</th>
+                <th>Řešitelné na místě (Gateway_0ko9z71)</th>
+                <th>Akce v procesu TO-BE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>R1</td>
+                <td><code>1 &le; S &le; 6</code></td>
+                <td><span class="sev-badge sev-low">Nízká</span></td>
+                <td><strong>Ano</strong></td>
+                <td>Zaevidovat nález a dohodnout nápravu na místě (<code>Activity_0xrjigo</code>)</td>
+              </tr>
+              <tr>
+                <td>R2</td>
+                <td><code>7 &le; S &le; 12</code></td>
+                <td><span class="sev-badge sev-medium">Střední</span></td>
+                <td><strong>Ano</strong> (s písemnou dohodou)</td>
+                <td>Zaevidovat nález, zapsat termínovanou nápravu na místě + foto (<code>Activity_0xrjigo</code>)</td>
+              </tr>
+              <tr>
+                <td>R3</td>
+                <td><code>13 &le; S &le; 19</code></td>
+                <td><span class="sev-badge sev-high">Vysoká</span></td>
+                <td><strong>Podmíněně</strong> (okamžité kompenzační opatření)</td>
+                <td>Pokud lze zavést okamžitou kompenzaci &rarr; náprava na místě; jinak ukončit audit</td>
+              </tr>
+              <tr>
+                <td>R4</td>
+                <td><code>S &ge; 20</code> nebo příznak <em>Kritická</em></td>
+                <td><span class="sev-badge sev-critical">Kritická</span></td>
+                <td><strong>Ne</strong></td>
+                <td>Okamžité zrušení auditu z důvodu kritické neodstranitelné chyby (<code>Event_0ri7zis</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="mt-lg">Číselník standardizovaných rizik (entita <code>PriruckaRizik</code>)</h3>
+        <div id="riskBookTableWrap"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: TRASOVATELNOST & TESTOVACÍ SCÉNÁŘE -->
+    <div id="view-traceability" class="view-section">
+      <div class="card">
+        <h2>Matice trasovatelnosti (Ú5 &harr; TO-BE BPMN &harr; Prototyp)</h2>
+        <p class="muted">Autoři projektu: <strong>David Faltus, Matyáš Brouček</strong> &bull; Předmět OMO1 (Ú6 – Ověření procesu prototypem)</p>
+        <div id="traceabilityContent"></div>
+      </div>
+
+      <div class="card mt-lg">
+        <h2>Rychlé testovací scénáře (ověření AC-01 až AC-06 + hranice DMN)</h2>
+        <p class="muted">Jedním kliknutím založíte připravený testovací případ s fiktivními daty pro ověření konkrétní větve procesu.</p>
+        <div class="scenario-grid">
+          <div class="scenario-card">
+            <h4>1. Happy Path (AC-02, AC-04, AC-06)</h4>
+            <p>Objednávka s dostupnou kapacitou (<code>2026-12-18</code>), kompletní dokumentace na 1. pokus, hladký průběh paralelní inspekce, schválení manažerem a PDF zpráva.</p>
+            <button class="btn btn-secondary btn-sm" data-scenario="happy">Vytvořit případ Happy Path</button>
+          </div>
+          <div class="scenario-card">
+            <h4>2. Výjimka: Nedostatek kapacit (AC-01)</h4>
+            <p>Objednávka na obsazený termín (<code>2026-12-15</code>) &rarr; automatická nabídka slotů &rarr; zákazník zvolí náhradní termín (nebo nechá nabídku vypršet &rarr; <code>End_Rejected</code>).</p>
+            <button class="btn btn-secondary btn-sm" data-scenario="no_capacity">Vytvořit případ bez kapacit</button>
+          </div>
+          <div class="scenario-card">
+            <h4>3. Hraniční DMN &amp; Kritická chyba (AC-03)</h4>
+            <p>Zakázka rovnou ve fázi on-site inspekce pro snadné otestování hraničních hodnot DMN (S=12 vs S=15 vs S=20) a okamžitého zrušení auditu (<code>Event_0ri7zis</code>).</p>
+            <button class="btn btn-secondary btn-sm" data-scenario="onsite_dmn">Vytvořit případ pro DMN test</button>
+          </div>
+          <div class="scenario-card">
+            <h4>4. Výjimka: Vrácení manažerem (AC-05)</h4>
+            <p>Zakázka připravená ve výstupní kontrole kvality &rarr; Bezpečnostní manažer sepíše nedostatky a vrátí Vedoucímu auditorovi k úpravě harmonogramu.</p>
+            <button class="btn btn-secondary btn-sm" data-scenario="manager_return">Vytvořit případ pro revizi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: NOVÁ ZAKÁZKA (FR-01, FR-02) -->
+  <div id="modalNewOrder" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalNewOrderTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalNewOrderTitle">Založení zakázky auditu <span class="trace-tag">FR-01</span> <span class="trace-tag">FR-02</span></h3>
+        <button class="icon-btn" data-close-modal="modalNewOrder" aria-label="Zavřít">&times;</button>
+      </div>
+      <form id="formNewOrder" class="form-grid">
+        <div class="form-group">
+          <label for="newTriggerType">Typ spuštění procesu (BPMN Start Event)</label>
+          <select id="newTriggerType" required>
+            <option value="Objednávka klienta (Start_Order)">Doručena objednávka auditu (Start_Order)</option>
+            <option value="Periodická kontrola (Start_Timer)">Nastal termín periodické kontroly (Start_Timer)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="newClientName">Název klienta (fiktivní data)</label>
+          <input type="text" id="newClientName" placeholder="např. Gamma Logistika s.r.o." required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="newClientIco">IČO</label>
+            <input type="text" id="newClientIco" placeholder="12345678" required />
+          </div>
+          <div class="form-group">
+            <label for="newClientContact">Kontaktní osoba</label>
+            <input type="text" id="newClientContact" placeholder="Ing. Petr Novák" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="newClientEmail">E-mail klienta</label>
+            <input type="email" id="newClientEmail" placeholder="kontakt@firma-demo.cz" required />
+          </div>
+          <div class="form-group">
+            <label for="newAuditScope">Rozsah auditu</label>
+            <select id="newAuditScope" required>
+              <option value="Standardní (1 den – perimetr, směrnice, EZS)">Standardní (1 den)</option>
+              <option value="Rozšířený (2 dny – objekt + datacentrum)">Rozšířený (2 dny)</option>
+              <option value="Komplexní (3 dny – areál + kritická infrastruktura)">Komplexní (3 dny)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="newRequestedDate">Požadovaný termín inspekce</label>
+          <input type="date" id="newRequestedDate" value="2026-12-18" required />
+          <p class="field-hint">Interní kalendář obsazenosti (pro testování FR-02/AC-01): obsazené dny bez volné kapacity jsou <strong>2026-12-14, 2026-12-15, 2026-12-16</strong>. Ostatní dny mají volnou kapacitu.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalNewOrder">Zrušit</button>
+          <button type="submit" class="btn btn-primary">Založit a automaticky ověřit kapacity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PŘIDAT/UPRAVIT RIZIKO (NFR-06) -->
+  <div id="modalRiskRule" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalRiskRuleTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalRiskRuleTitle">Položka příručky rizik <span class="trace-tag">NFR-06</span></h3>
+        <button class="icon-btn" data-close-modal="modalRiskRule" aria-label="Zavřít">&times;</button>
+      </div>
+      <form id="formRiskRule" class="form-grid">
+        <input type="hidden" id="riskEditId" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="riskCode">Kód rizika</label>
+            <input type="text" id="riskCode" placeholder="RIZ-07" required />
+          </div>
+          <div class="form-group">
+            <label for="riskArea">Oblast kontroly</label>
+            <select id="riskArea">
+              <option value="Směrnice">Dodržování směrnic</option>
+              <option value="Perimetr">Perimetr a zábrany</option>
+              <option value="Zabezpečovací systémy">Zabezpečovací systémy</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="riskName">Název rizika</label>
+          <input type="text" id="riskName" required />
+        </div>
+        <div class="form-group">
+          <label for="riskCriteria">Popis kritérií posouzení</label>
+          <textarea id="riskCriteria" rows="2" required></textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="riskDefaultP">Výchozí pravděpodobnost (1–5)</label>
+            <input type="number" id="riskDefaultP" min="1" max="5" value="3" required />
+          </div>
+          <div class="form-group">
+            <label for="riskDefaultD">Výchozí dopad (1–5)</label>
+            <input type="number" id="riskDefaultD" min="1" max="5" value="3" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="riskHardCritical" />
+            <span>Vždy kritická neodstranitelná chyba (okamžité zrušení auditu)</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label for="riskRemedy">Doporučená náprava</label>
+          <textarea id="riskRemedy" rows="2" required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalRiskRule">Zrušit</button>
+          <button type="submit" class="btn btn-primary">Uložit do příručky rizik</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FINÁLNÍ ZPRÁVA (PDF NÁHLED, FR-14) -->
+  <div id="modalFinalReport" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalReportTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header no-print">
+        <h3 id="modalReportTitle">Finální zpráva z bezpečnostního auditu <span class="trace-tag">FR-14</span> <span class="trace-tag">AC-06</span></h3>
+        <div>
+          <button id="btnPrintReport" class="btn btn-primary btn-sm">Tisk / Uložit jako PDF</button>
+          <button class="icon-btn" data-close-modal="modalFinalReport" aria-label="Zavřít">&times;</button>
+        </div>
+      </div>
+      <div id="finalReportBody" class="report-preview"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
